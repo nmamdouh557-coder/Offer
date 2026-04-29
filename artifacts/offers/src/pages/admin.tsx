@@ -30,9 +30,9 @@ export default function Admin() {
   const { data: authData, isLoading: isLoadingAuth } = useGetMe();
   const isAdmin = authData?.user?.role === "admin";
 
-  const { data: summary, isLoading: isLoadingSummary } = useGetOffersSummary({ query: { enabled: isAdmin } });
-  const { data: brandStats, isLoading: isLoadingBrandStats } = useGetOffersByBrand({ query: { enabled: isAdmin } });
-  const { data: offers = [], isLoading: isLoadingOffers } = useListOffers(undefined, { query: { enabled: isAdmin } });
+  const { data: summary, isLoading: isLoadingSummary } = useGetOffersSummary({ query: { enabled: isAdmin, queryKey: getGetOffersSummaryQueryKey() } });
+  const { data: brandStats, isLoading: isLoadingBrandStats } = useGetOffersByBrand({ query: { enabled: isAdmin, queryKey: getGetOffersByBrandQueryKey() } });
+  const { data: offers = [], isLoading: isLoadingOffers } = useListOffers(undefined, { query: { enabled: isAdmin, queryKey: getListOffersQueryKey() } });
 
   const deleteOffer = useDeleteOffer({
     mutation: {
@@ -252,7 +252,7 @@ export default function Admin() {
           </AlertDialogHeader>
           <AlertDialogFooter className="flex-row-reverse sm:justify-start gap-2">
             <AlertDialogAction 
-              onClick={() => offerToDelete && deleteOffer.mutate({ id: offerToDelete })}
+              onClick={() => offerToDelete && deleteOffer.mutate({ offerId: offerToDelete })}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               {deleteOffer.isPending ? "جاري الحذف..." : "حذف العرض"}

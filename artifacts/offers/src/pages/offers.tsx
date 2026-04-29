@@ -275,7 +275,7 @@ export default function Offers() {
           </AlertDialogHeader>
           <AlertDialogFooter className="flex-row-reverse sm:justify-start gap-2">
             <AlertDialogAction 
-              onClick={() => offerToDelete && deleteOffer.mutate({ id: offerToDelete })}
+              onClick={() => offerToDelete && deleteOffer.mutate({ offerId: offerToDelete })}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               {deleteOffer.isPending ? "جاري الحذف..." : "حذف العرض"}

@@ -47,7 +47,7 @@ export default function OfferForm() {
   const { data: authData, isLoading: isLoadingAuth } = useGetMe();
   const isAdmin = authData?.user?.role === "admin";
 
-  const { data: brands = [], isLoading: isLoadingBrands } = useListBrands({ query: { enabled: isAdmin } });
+  const { data: brands = [], isLoading: isLoadingBrands } = useListBrands({ query: { enabled: isAdmin, queryKey: ["listBrands"] } });
   const { data: offerData, isLoading: isLoadingOffer } = useGetOffer(offerId!, { 
     query: { enabled: isEditing && !!offerId && isAdmin, queryKey: getGetOfferQueryKey(offerId!) } 
   });
@@ -114,7 +114,7 @@ export default function OfferForm() {
   const onSubmit = (data: OfferFormValues) => {
     if (isEditing && offerId) {
       updateOffer.mutate({
-        id: offerId,
+        offerId,
         data: {
           brandId: data.brandId,
           title: data.title,

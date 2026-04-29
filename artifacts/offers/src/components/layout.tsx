@@ -80,7 +80,7 @@ export function Layout({ children }: { children: ReactNode }) {
                   </Avatar>
                 </div>
                 <div className="w-px h-8 bg-border hidden sm:block"></div>
-                <Button variant="ghost" size="icon" onClick={() => logout()} title="تسجيل الخروج" className="text-muted-foreground hover:text-destructive hover:bg-destructive/10">
+                <Button variant="ghost" size="icon" onClick={() => { void logout(); }} title="تسجيل الخروج" className="text-muted-foreground hover:text-destructive hover:bg-destructive/10">
                   <LogOut className="h-5 w-5" />
                 </Button>
               </div>

@@ -49,21 +49,11 @@ export interface MeEnvelope {
   user: MeUser | null;
 }
 
-export interface MobileTokenExchangeRequest {
+export interface PasswordLoginRequest {
   /** @minLength 1 */
-  code: string;
+  username: string;
   /** @minLength 1 */
-  code_verifier: string;
-  /** @minLength 1 */
-  redirect_uri: string;
-  /** @minLength 1 */
-  state: string;
-  /** @minLength 1 */
-  nonce?: string;
-}
-
-export interface MobileTokenExchangeSuccess {
-  token: string;
+  password: string;
 }
 
 export const LogoutSuccessValue = {
@@ -166,16 +156,6 @@ export interface BrandOfferCount {
  * Opaque session token — `Bearer <sid>`.
  */
 export type AuthorizationSessionHeaderParameter = string;
-
-export type BeginBrowserLoginParams = {
-  returnTo?: string;
-};
-
-export type HandleBrowserLoginCallbackParams = {
-  code?: string;
-  state?: string;
-  iss?: string;
-};
 
 export type ListOffersParams = {
   brandId?: number;

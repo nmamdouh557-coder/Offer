@@ -1,5 +1,6 @@
 import app from "./app";
 import { logger } from "./lib/logger";
+import { seedDefaultAdmin } from "./lib/seedAdmin";
 
 const rawPort = process.env["PORT"];
 
@@ -14,6 +15,10 @@ const port = Number(rawPort);
 if (Number.isNaN(port) || port <= 0) {
   throw new Error(`Invalid PORT value: "${rawPort}"`);
 }
+
+seedDefaultAdmin().catch((err) => {
+  logger.error({ err }, "Failed to seed default admin");
+});
 
 app.listen(port, (err) => {
   if (err) {
