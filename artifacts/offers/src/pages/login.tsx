@@ -25,7 +25,7 @@ export default function Login() {
 
   if (isLoading || isAuthenticated) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center" dir="rtl">
+      <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="animate-pulse flex flex-col items-center gap-4">
           <Tags className="h-12 w-12 text-primary opacity-50" />
           <div className="h-4 w-32 bg-muted rounded-full"></div>
@@ -37,23 +37,23 @@ export default function Login() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!username.trim() || !password) {
-      toast.error("الرجاء إدخال اسم المستخدم وكلمة المرور");
+      toast.error("Please enter your username and password");
       return;
     }
     setSubmitting(true);
     try {
       await login(username.trim(), password);
-      toast.success("تم تسجيل الدخول بنجاح");
+      toast.success("Signed in successfully");
       setLocation("/offers");
     } catch (err) {
-      const message = err instanceof Error ? err.message : "تعذر تسجيل الدخول";
+      const message = err instanceof Error ? err.message : "Unable to sign in";
       toast.error(message);
       setSubmitting(false);
     }
   }
 
   return (
-    <div className="min-h-screen flex w-full bg-background" dir="rtl">
+    <div className="min-h-screen flex w-full bg-background">
       {/* Left brand panel */}
       <div className="hidden lg:flex flex-1 relative bg-primary text-primary-foreground overflow-hidden">
         <div className="absolute inset-0 opacity-20" style={{
@@ -62,21 +62,21 @@ export default function Login() {
 
         <div className="relative z-10 flex flex-col justify-center w-full max-w-2xl mx-auto px-16 py-20">
           <div className="inline-flex items-center justify-center w-44 h-44 rounded-3xl bg-primary-foreground/15 border border-primary-foreground/20 backdrop-blur-sm mb-12 shadow-xl">
-            <span className="text-4xl font-black tracking-tight">العروض</span>
+            <span className="text-4xl font-black tracking-tight">OFFERS</span>
           </div>
 
           <h1 className="text-5xl font-bold leading-tight mb-3">
-            نظام إدارة
+            Promotional Offers
           </h1>
           <h2 className="text-5xl font-bold leading-tight text-primary-foreground/90 mb-6">
-            العروض الترويجية
+            Management System
           </h2>
           <p className="text-lg text-primary-foreground/80 leading-relaxed mb-12 max-w-lg">
-            منصة احترافية مصممة لإدارة ومتابعة العروض الترويجية بفعالية عبر جميع علامات المجموعة التجارية.
+            A professional platform built to plan, publish, and track promotional offers across every brand in the group.
           </p>
 
           <div className="flex items-center gap-4">
-            <div className="flex -space-x-2 space-x-reverse">
+            <div className="flex -space-x-2">
               {BRANDS.slice(0, 5).map((b) => (
                 <div
                   key={b}
@@ -91,7 +91,7 @@ export default function Login() {
               </div>
             </div>
             <span className="text-sm font-medium text-primary-foreground/80">
-              تدير {BRANDS.length} علامات تجارية
+              Managing {BRANDS.length} brands
             </span>
           </div>
         </div>
@@ -108,10 +108,10 @@ export default function Login() {
 
           <div className="mb-10">
             <h1 className="text-3xl font-bold tracking-tight mb-2 text-foreground">
-              نظام إدارة العروض
+              Sign in to Offers Manager
             </h1>
             <p className="text-muted-foreground text-base">
-              أدخل بياناتك للوصول إلى حسابك
+              Enter your credentials to access your account
             </p>
           </div>
 
@@ -121,21 +121,20 @@ export default function Login() {
                 htmlFor="username"
                 className="text-xs font-bold tracking-wider uppercase text-muted-foreground"
               >
-                اسم المستخدم
+                Username
               </Label>
               <div className="relative">
-                <User className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground pointer-events-none" />
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground pointer-events-none" />
                 <Input
                   id="username"
                   type="text"
                   autoComplete="username"
-                  placeholder="أدخل اسم المستخدم"
+                  placeholder="Enter your username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="h-12 pr-11 text-base bg-muted/40 border-transparent focus-visible:bg-card focus-visible:border-primary"
+                  className="h-12 pl-11 text-base bg-muted/40 border-transparent focus-visible:bg-card focus-visible:border-primary"
                   disabled={submitting}
                   data-testid="input-username"
-                  dir="ltr"
                 />
               </div>
             </div>
@@ -145,28 +144,27 @@ export default function Login() {
                 htmlFor="password"
                 className="text-xs font-bold tracking-wider uppercase text-muted-foreground"
               >
-                كلمة المرور
+                Password
               </Label>
               <div className="relative">
-                <Lock className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground pointer-events-none" />
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground pointer-events-none" />
                 <Input
                   id="password"
                   type={showPassword ? "text" : "password"}
                   autoComplete="current-password"
-                  placeholder="أدخل كلمة المرور"
+                  placeholder="Enter your password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="h-12 pr-11 pl-11 text-base bg-muted/40 border-transparent focus-visible:bg-card focus-visible:border-primary"
+                  className="h-12 pl-11 pr-11 text-base bg-muted/40 border-transparent focus-visible:bg-card focus-visible:border-primary"
                   disabled={submitting}
                   data-testid="input-password"
-                  dir="ltr"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((s) => !s)}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                   tabIndex={-1}
-                  aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                   data-testid="button-toggle-password"
                 >
                   {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
@@ -183,21 +181,21 @@ export default function Login() {
             >
               {submitting ? (
                 <>
-                  <Loader2 className="ml-2 h-5 w-5 animate-spin" />
-                  جاري تسجيل الدخول...
+                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                  Signing in...
                 </>
               ) : (
-                "تسجيل الدخول"
+                "Sign In"
               )}
             </Button>
           </form>
 
           <div className="mt-12 pt-8 border-t text-center space-y-1">
             <p className="text-xs text-muted-foreground tracking-wider">
-              © {new Date().getFullYear()} نظام إدارة العروض الترويجية
+              © {new Date().getFullYear()} Offers Manager
             </p>
             <p className="text-xs text-muted-foreground/70">
-              جميع الحقوق محفوظة
+              All rights reserved
             </p>
           </div>
         </div>

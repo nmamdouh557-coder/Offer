@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Plus, AlertTriangle, Pencil, Trash2, Percent, DollarSign } from "lucide-react";
+import { Plus, AlertTriangle, Pencil, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { format, isBefore, isAfter, startOfDay } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";
@@ -37,14 +37,14 @@ export default function Admin() {
   const deleteOffer = useDeleteOffer({
     mutation: {
       onSuccess: () => {
-        toast.success("تم حذف العرض بنجاح");
+        toast.success("Offer deleted successfully");
         queryClient.invalidateQueries({ queryKey: getListOffersQueryKey() });
         queryClient.invalidateQueries({ queryKey: getGetOffersSummaryQueryKey() });
         queryClient.invalidateQueries({ queryKey: getGetOffersByBrandQueryKey() });
         setOfferToDelete(null);
       },
       onError: () => {
-        toast.error("حدث خطأ أثناء حذف العرض");
+        toast.error("Failed to delete the offer");
         setOfferToDelete(null);
       }
     }
@@ -56,11 +56,11 @@ export default function Admin() {
     const end = startOfDay(new Date(offer.endDate));
 
     if (isBefore(now, start)) {
-      return { label: "قادم", color: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100" };
+      return { label: "Upcoming", color: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100" };
     } else if (isAfter(now, end)) {
-      return { label: "منتهي", color: "bg-muted text-muted-foreground" };
+      return { label: "Expired", color: "bg-muted text-muted-foreground" };
     } else {
-      return { label: "نشط", color: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-100" };
+      return { label: "Active", color: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-100" };
     }
   };
 
@@ -76,10 +76,10 @@ export default function Admin() {
             <div className="h-20 w-20 bg-destructive/10 text-destructive rounded-full flex items-center justify-center mx-auto mb-6">
               <AlertTriangle className="h-10 w-10" />
             </div>
-            <h2 className="text-2xl font-bold mb-2">غير مصرح</h2>
-            <p className="text-muted-foreground mb-8">عذراً، لوحة التحكم مخصصة للمدراء فقط. ليس لديك الصلاحيات الكافية للوصول لهذه الصفحة.</p>
+            <h2 className="text-2xl font-bold mb-2">Access denied</h2>
+            <p className="text-muted-foreground mb-8">The dashboard is reserved for administrators. You don't have permission to view this page.</p>
             <Button onClick={() => setLocation("/offers")} size="lg" className="w-full">
-              العودة للعروض
+              Back to offers
             </Button>
           </Card>
         </div>
@@ -90,25 +90,25 @@ export default function Admin() {
   return (
     <Layout>
       <div className="container mx-auto px-4 py-8 space-y-8">
-        
+
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold">لوحة التحكم</h1>
-            <p className="text-muted-foreground mt-1">نظرة عامة وإدارة شاملة لجميع العروض</p>
+            <h1 className="text-3xl font-bold">Dashboard</h1>
+            <p className="text-muted-foreground mt-1">Overview and management for every promotional offer</p>
           </div>
           <Button onClick={() => setLocation("/admin/offers/new")} size="lg" className="shadow-md">
-            <Plus className="h-5 w-5 ml-2" /> إضافة عرض جديد
+            <Plus className="h-5 w-5 mr-2" /> Add new offer
           </Button>
         </div>
 
         {/* Stats Strip */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
           {[
-            { label: "إجمالي العروض", value: summary?.totalOffers, color: "text-foreground" },
-            { label: "نشط", value: summary?.activeOffers, color: "text-emerald-600 dark:text-emerald-400" },
-            { label: "قادم", value: summary?.upcomingOffers, color: "text-blue-600 dark:text-blue-400" },
-            { label: "منتهي", value: summary?.expiredOffers, color: "text-muted-foreground" },
-            { label: "البراندات", value: summary?.totalBrands, color: "text-primary" }
+            { label: "Total offers", value: summary?.totalOffers, color: "text-foreground" },
+            { label: "Active", value: summary?.activeOffers, color: "text-emerald-600 dark:text-emerald-400" },
+            { label: "Upcoming", value: summary?.upcomingOffers, color: "text-blue-600 dark:text-blue-400" },
+            { label: "Expired", value: summary?.expiredOffers, color: "text-muted-foreground" },
+            { label: "Brands", value: summary?.totalBrands, color: "text-primary" }
           ].map((stat, i) => (
             <Card key={i} className="border-none shadow-sm bg-card hover-elevate">
               <CardContent className="p-4 sm:p-6 flex flex-col items-center justify-center text-center">
@@ -127,8 +127,8 @@ export default function Admin() {
           {/* Brands Breakdown */}
           <Card className="lg:col-span-1 border-none shadow-md">
             <CardHeader>
-              <CardTitle>إحصائيات البراندات</CardTitle>
-              <CardDescription>تفصيل العروض حسب كل براند</CardDescription>
+              <CardTitle>Brand breakdown</CardTitle>
+              <CardDescription>Offers grouped by brand</CardDescription>
             </CardHeader>
             <CardContent>
               {isLoadingBrandStats ? (
@@ -140,9 +140,9 @@ export default function Admin() {
                   <Table>
                     <TableHeader>
                       <TableRow className="hover:bg-transparent">
-                        <TableHead className="text-right">البراند</TableHead>
-                        <TableHead className="text-center">إجمالي</TableHead>
-                        <TableHead className="text-center">نشط</TableHead>
+                        <TableHead>Brand</TableHead>
+                        <TableHead className="text-center">Total</TableHead>
+                        <TableHead className="text-center">Active</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -167,8 +167,8 @@ export default function Admin() {
           {/* All Offers Table */}
           <Card className="lg:col-span-2 border-none shadow-md">
             <CardHeader>
-              <CardTitle>جميع العروض</CardTitle>
-              <CardDescription>إدارة وتعديل العروض المسجلة في النظام</CardDescription>
+              <CardTitle>All offers</CardTitle>
+              <CardDescription>Manage and edit every offer in the system</CardDescription>
             </CardHeader>
             <CardContent>
               {isLoadingOffers ? (
@@ -180,12 +180,12 @@ export default function Admin() {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead className="text-right">العرض</TableHead>
-                        <TableHead className="text-right hidden sm:table-cell">البراند</TableHead>
-                        <TableHead className="text-right">الخصم</TableHead>
-                        <TableHead className="text-center hidden md:table-cell">الحالة</TableHead>
-                        <TableHead className="text-center hidden lg:table-cell">التاريخ</TableHead>
-                        <TableHead className="text-center w-24">إجراءات</TableHead>
+                        <TableHead>Offer</TableHead>
+                        <TableHead className="hidden sm:table-cell">Brand</TableHead>
+                        <TableHead>Discount</TableHead>
+                        <TableHead className="text-center hidden md:table-cell">Status</TableHead>
+                        <TableHead className="text-center hidden lg:table-cell">Dates</TableHead>
+                        <TableHead className="text-center w-24">Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -200,9 +200,9 @@ export default function Admin() {
                               {offer.brand.name}
                             </TableCell>
                             <TableCell>
-                              <div className="flex items-center gap-1 ltr w-fit" dir="ltr">
+                              <div className="flex items-center gap-1 w-fit">
                                 <span className="font-bold">{offer.discountValue}</span>
-                                {offer.discountType === "percentage" ? <span>%</span> : <span className="text-xs">ر.س</span>}
+                                {offer.discountType === "percentage" ? <span>%</span> : <span className="text-xs">USD</span>}
                               </div>
                             </TableCell>
                             <TableCell className="text-center hidden md:table-cell">
@@ -210,7 +210,7 @@ export default function Admin() {
                                 {status.label}
                               </Badge>
                             </TableCell>
-                            <TableCell className="text-center hidden lg:table-cell text-xs text-muted-foreground ltr" dir="ltr">
+                            <TableCell className="text-center hidden lg:table-cell text-xs text-muted-foreground">
                               {format(new Date(offer.startDate), "MM/dd")} - {format(new Date(offer.endDate), "MM/dd")}
                             </TableCell>
                             <TableCell className="text-center">
@@ -229,7 +229,7 @@ export default function Admin() {
                       {offers.length === 0 && (
                         <TableRow>
                           <TableCell colSpan={6} className="text-center py-12 text-muted-foreground">
-                            لا توجد عروض مسجلة.
+                            No offers yet.
                           </TableCell>
                         </TableRow>
                       )}
@@ -243,21 +243,21 @@ export default function Admin() {
       </div>
 
       <AlertDialog open={offerToDelete !== null} onOpenChange={(open) => !open && setOfferToDelete(null)}>
-        <AlertDialogContent dir="rtl">
+        <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>هل أنت متأكد من حذف هذا العرض؟</AlertDialogTitle>
+            <AlertDialogTitle>Delete this offer?</AlertDialogTitle>
             <AlertDialogDescription>
-              هذا الإجراء لا يمكن التراجع عنه. سيتم حذف العرض نهائياً من قاعدة البيانات.
+              This action can't be undone. The offer will be permanently removed from the database.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="flex-row-reverse sm:justify-start gap-2">
-            <AlertDialogAction 
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
               onClick={() => offerToDelete && deleteOffer.mutate({ offerId: offerToDelete })}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {deleteOffer.isPending ? "جاري الحذف..." : "حذف العرض"}
+              {deleteOffer.isPending ? "Deleting..." : "Delete offer"}
             </AlertDialogAction>
-            <AlertDialogCancel>إلغاء</AlertDialogCancel>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

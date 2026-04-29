@@ -17,7 +17,7 @@ export async function seedDefaultAdmin(): Promise<void> {
   await db.insert(usersTable).values({
     username: DEFAULT_ADMIN_USERNAME,
     passwordHash,
-    firstName: "المدير",
+    firstName: "Admin",
     lastName: null,
     email: null,
     profileImageUrl: null,

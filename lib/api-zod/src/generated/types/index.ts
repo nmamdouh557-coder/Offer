@@ -13,6 +13,8 @@ export * from "./brand";
 export * from "./brandOfferCount";
 export * from "./createOfferInput";
 export * from "./createOfferInputDiscountType";
+export * from "./createUserInput";
+export * from "./createUserInputRole";
 export * from "./errorEnvelope";
 export * from "./healthStatus";
 export * from "./listOffersParams";

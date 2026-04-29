@@ -2,7 +2,7 @@
 
 ## Overview
 
-Offers Manager — an Arabic (RTL) internal web app for managing promotional offers across 9 fixed brands (Shakir, Yelo, BBT, Slice, Pattie, Chili, Just C, Mishmash, Table). Role-based access: Admin can create/edit/delete offers; Employee can only view.
+Offers Manager — an English (LTR) internal web app for managing promotional offers across 9 fixed brands (Shakir, Yelo, BBT, Slice, Pattie, Chili, Just C, Mishmash, Table). Role-based access: Admin can create/edit/delete offers and manage users (create/delete employee or admin accounts); Employee can only view offers (read-only).
 
 ## Stack
 
@@ -12,7 +12,7 @@ Offers Manager — an Arabic (RTL) internal web app for managing promotional off
 - **TypeScript version**: 5.9
 - **Frontend**: React + Vite, TailwindCSS, wouter, react-hook-form, sonner, framer-motion
 - **API framework**: Express 5
-- **Auth**: Replit Auth (OIDC) + role column (`admin` | `employee`); first user becomes admin
+- **Auth**: Username/password (bcryptjs) + cookie sessions (`sid`) stored in `sessions` table. Default admin (`admin` / `admin123`) seeded on first startup. Role column on users (`admin` | `employee`); admins can create more users via `/admin/users`.
 - **Database**: PostgreSQL + Drizzle ORM
 - **Validation**: Zod (`zod/v4`), `drizzle-zod`
 - **API codegen**: Orval (from OpenAPI spec)
@@ -26,8 +26,8 @@ Offers Manager — an Arabic (RTL) internal web app for managing promotional off
 
 ## Database Tables
 
-- `users` — Replit Auth users + `role` column (`admin` | `employee`)
-- `sessions` — Replit Auth sessions
+- `users` — application users (`username`, `passwordHash`, `role`, profile fields)
+- `sessions` — active login sessions keyed by `sid` cookie
 - `brands` — fixed list of 9 brands, seeded once
 - `offers` — promotional offers, FK to brands
 

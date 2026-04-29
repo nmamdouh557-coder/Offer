@@ -92,6 +92,50 @@ export const GetMeResponse = zod.object({
 });
 
 /**
+ * @summary List all users (admin only)
+ */
+export const ListUsersResponseItem = zod.object({
+  id: zod.string(),
+  email: zod.string().email().nullable(),
+  firstName: zod.string().nullable(),
+  lastName: zod.string().nullable(),
+  profileImageUrl: zod.string().nullable(),
+  role: zod.enum(["admin", "employee"]),
+});
+export const ListUsersResponse = zod.array(ListUsersResponseItem);
+
+/**
+ * @summary Create a new user (admin only)
+ */
+export const createUserBodyUsernameMin = 2;
+export const createUserBodyUsernameMax = 64;
+
+export const createUserBodyPasswordMin = 6;
+export const createUserBodyPasswordMax = 128;
+
+export const CreateUserBody = zod.object({
+  username: zod
+    .string()
+    .min(createUserBodyUsernameMin)
+    .max(createUserBodyUsernameMax),
+  password: zod
+    .string()
+    .min(createUserBodyPasswordMin)
+    .max(createUserBodyPasswordMax),
+  firstName: zod.string().nullish(),
+  lastName: zod.string().nullish(),
+  email: zod.string().email().nullish(),
+  role: zod.enum(["admin", "employee"]).optional(),
+});
+
+/**
+ * @summary Delete a user (admin only)
+ */
+export const DeleteUserParams = zod.object({
+  userId: zod.coerce.string(),
+});
+
+/**
  * @summary List all brands
  */
 export const ListBrandsResponseItem = zod.object({

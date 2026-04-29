@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { AlertTriangle, ArrowRight, Save, Image as ImageIcon, CalendarIcon } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Save, Image as ImageIcon, CalendarIcon } from "lucide-react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
@@ -22,16 +22,16 @@ import { useEffect } from "react";
 import { cn } from "@/lib/utils";
 
 const offerSchema = z.object({
-  brandId: z.coerce.number({ required_error: "يرجى اختيار البراند" }).min(1, "يرجى اختيار البراند"),
-  title: z.string().min(3, "العنوان يجب أن يكون 3 أحرف على الأقل").max(100, "العنوان طويل جداً"),
-  description: z.string().min(10, "الوصف يجب أن يكون 10 أحرف على الأقل").max(500, "الوصف طويل جداً"),
-  discountType: z.enum(["percentage", "amount"], { required_error: "يرجى اختيار نوع الخصم" }),
-  discountValue: z.coerce.number({ required_error: "يرجى إدخال قيمة الخصم" }).min(1, "القيمة يجب أن تكون أكبر من 0"),
-  startDate: z.date({ required_error: "يرجى اختيار تاريخ البداية" }),
-  endDate: z.date({ required_error: "يرجى اختيار تاريخ النهاية" }),
-  imageUrl: z.string().url("رابط الصورة غير صالح").optional().or(z.literal("").transform(() => undefined)),
+  brandId: z.coerce.number({ required_error: "Please select a brand" }).min(1, "Please select a brand"),
+  title: z.string().min(3, "Title must be at least 3 characters").max(100, "Title is too long"),
+  description: z.string().min(10, "Description must be at least 10 characters").max(500, "Description is too long"),
+  discountType: z.enum(["percentage", "amount"], { required_error: "Please select a discount type" }),
+  discountValue: z.coerce.number({ required_error: "Please enter a discount value" }).min(1, "Value must be greater than 0"),
+  startDate: z.date({ required_error: "Please select a start date" }),
+  endDate: z.date({ required_error: "Please select an end date" }),
+  imageUrl: z.string().url("Invalid image URL").optional().or(z.literal("").transform(() => undefined)),
 }).refine(data => data.endDate >= data.startDate, {
-  message: "تاريخ النهاية يجب أن يكون بعد أو يساوي تاريخ البداية",
+  message: "End date must be on or after the start date",
   path: ["endDate"]
 });
 
@@ -48,21 +48,21 @@ export default function OfferForm() {
   const isAdmin = authData?.user?.role === "admin";
 
   const { data: brands = [], isLoading: isLoadingBrands } = useListBrands({ query: { enabled: isAdmin, queryKey: ["listBrands"] } });
-  const { data: offerData, isLoading: isLoadingOffer } = useGetOffer(offerId!, { 
-    query: { enabled: isEditing && !!offerId && isAdmin, queryKey: getGetOfferQueryKey(offerId!) } 
+  const { data: offerData, isLoading: isLoadingOffer } = useGetOffer(offerId!, {
+    query: { enabled: isEditing && !!offerId && isAdmin, queryKey: getGetOfferQueryKey(offerId!) }
   });
 
   const createOffer = useCreateOffer({
     mutation: {
       onSuccess: () => {
-        toast.success("تم إنشاء العرض بنجاح");
+        toast.success("Offer created successfully");
         queryClient.invalidateQueries({ queryKey: getListOffersQueryKey() });
         queryClient.invalidateQueries({ queryKey: getGetOffersSummaryQueryKey() });
         queryClient.invalidateQueries({ queryKey: getGetOffersByBrandQueryKey() });
         setLocation("/admin");
       },
       onError: (err) => {
-        toast.error("حدث خطأ أثناء حفظ العرض");
+        toast.error("Failed to save the offer");
         console.error(err);
       }
     }
@@ -71,7 +71,7 @@ export default function OfferForm() {
   const updateOffer = useUpdateOffer({
     mutation: {
       onSuccess: () => {
-        toast.success("تم تحديث العرض بنجاح");
+        toast.success("Offer updated successfully");
         queryClient.invalidateQueries({ queryKey: getListOffersQueryKey() });
         if (offerId) queryClient.invalidateQueries({ queryKey: getGetOfferQueryKey(offerId) });
         queryClient.invalidateQueries({ queryKey: getGetOffersSummaryQueryKey() });
@@ -79,7 +79,7 @@ export default function OfferForm() {
         setLocation("/admin");
       },
       onError: (err) => {
-        toast.error("حدث خطأ أثناء تحديث العرض");
+        toast.error("Failed to update the offer");
         console.error(err);
       }
     }
@@ -154,9 +154,9 @@ export default function OfferForm() {
             <div className="h-20 w-20 bg-destructive/10 text-destructive rounded-full flex items-center justify-center mx-auto mb-6">
               <AlertTriangle className="h-10 w-10" />
             </div>
-            <h2 className="text-2xl font-bold mb-2">غير مصرح</h2>
-            <p className="text-muted-foreground mb-8">ليس لديك الصلاحيات الكافية.</p>
-            <Button onClick={() => setLocation("/offers")} size="lg" className="w-full">العودة</Button>
+            <h2 className="text-2xl font-bold mb-2">Access denied</h2>
+            <p className="text-muted-foreground mb-8">You don't have permission to view this page.</p>
+            <Button onClick={() => setLocation("/offers")} size="lg" className="w-full">Back to offers</Button>
           </Card>
         </div>
       </Layout>
@@ -169,15 +169,15 @@ export default function OfferForm() {
     <Layout>
       <div className="container mx-auto px-4 py-8 max-w-4xl">
         <Button variant="ghost" className="mb-6 text-muted-foreground hover:text-foreground" onClick={() => setLocation("/admin")}>
-          <ArrowRight className="h-4 w-4 ml-2" /> العودة للوحة التحكم
+          <ArrowLeft className="h-4 w-4 mr-2" /> Back to dashboard
         </Button>
 
         <Card className="border-none shadow-xl overflow-hidden">
           <div className="h-3 w-full bg-gradient-to-r from-primary to-accent"></div>
           <CardHeader className="pb-6">
-            <CardTitle className="text-2xl">{isEditing ? "تعديل العرض" : "إضافة عرض جديد"}</CardTitle>
+            <CardTitle className="text-2xl">{isEditing ? "Edit offer" : "Add new offer"}</CardTitle>
             <CardDescription>
-              {isEditing ? "قم بتعديل تفاصيل العرض الحالي وتحديث البيانات." : "أدخل تفاصيل العرض الترويجي الجديد ليتم نشره في النظام."}
+              {isEditing ? "Update the details of this offer." : "Enter the details for a new promotional offer to publish in the system."}
             </CardDescription>
           </CardHeader>
 
@@ -201,11 +201,11 @@ export default function OfferForm() {
                       name="brandId"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-base font-bold">البراند</FormLabel>
+                          <FormLabel className="text-base font-bold">Brand</FormLabel>
                           <Select onValueChange={(v) => field.onChange(parseInt(v))} value={field.value ? field.value.toString() : undefined}>
                             <FormControl>
                               <SelectTrigger className="h-12 bg-muted/50 border-transparent focus:bg-background">
-                                <SelectValue placeholder="اختر البراند" />
+                                <SelectValue placeholder="Select a brand" />
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
@@ -224,9 +224,9 @@ export default function OfferForm() {
                       name="title"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-base font-bold">عنوان العرض</FormLabel>
+                          <FormLabel className="text-base font-bold">Offer title</FormLabel>
                           <FormControl>
-                            <Input placeholder="مثال: خصم 30% على جميع الوجبات" className="h-12 bg-muted/50 border-transparent focus:bg-background" {...field} />
+                            <Input placeholder="e.g. 30% off all meals" className="h-12 bg-muted/50 border-transparent focus:bg-background" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -239,12 +239,12 @@ export default function OfferForm() {
                     name="description"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-base font-bold">وصف العرض</FormLabel>
+                        <FormLabel className="text-base font-bold">Description</FormLabel>
                         <FormControl>
-                          <Textarea 
-                            placeholder="اكتب تفاصيل وشروط العرض هنا..." 
-                            className="resize-none h-32 bg-muted/50 border-transparent focus:bg-background" 
-                            {...field} 
+                          <Textarea
+                            placeholder="Describe the offer details and terms..."
+                            className="resize-none h-32 bg-muted/50 border-transparent focus:bg-background"
+                            {...field}
                           />
                         </FormControl>
                         <FormMessage />
@@ -258,24 +258,24 @@ export default function OfferForm() {
                       name="discountType"
                       render={({ field }) => (
                         <FormItem className="space-y-3">
-                          <FormLabel className="text-base font-bold">نوع الخصم</FormLabel>
+                          <FormLabel className="text-base font-bold">Discount type</FormLabel>
                           <FormControl>
                             <RadioGroup
                               onValueChange={field.onChange}
                               defaultValue={field.value}
                               className="flex gap-4"
                             >
-                              <FormItem className="flex items-center space-x-2 space-x-reverse border rounded-lg p-3 w-full bg-background hover-elevate cursor-pointer">
+                              <FormItem className="flex items-center space-x-2 border rounded-lg p-3 w-full bg-background hover-elevate cursor-pointer">
                                 <FormControl>
                                   <RadioGroupItem value="percentage" />
                                 </FormControl>
-                                <FormLabel className="font-normal cursor-pointer text-sm m-0">نسبة مئوية (%)</FormLabel>
+                                <FormLabel className="font-normal cursor-pointer text-sm m-0">Percentage (%)</FormLabel>
                               </FormItem>
-                              <FormItem className="flex items-center space-x-2 space-x-reverse border rounded-lg p-3 w-full bg-background hover-elevate cursor-pointer">
+                              <FormItem className="flex items-center space-x-2 border rounded-lg p-3 w-full bg-background hover-elevate cursor-pointer">
                                 <FormControl>
                                   <RadioGroupItem value="amount" />
                                 </FormControl>
-                                <FormLabel className="font-normal cursor-pointer text-sm m-0">قيمة ثابتة (ر.س)</FormLabel>
+                                <FormLabel className="font-normal cursor-pointer text-sm m-0">Fixed amount ($)</FormLabel>
                               </FormItem>
                             </RadioGroup>
                           </FormControl>
@@ -289,13 +289,13 @@ export default function OfferForm() {
                       name="discountValue"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-base font-bold">قيمة الخصم</FormLabel>
+                          <FormLabel className="text-base font-bold">Discount value</FormLabel>
                           <FormControl>
-                            <Input 
-                              type="number" 
-                              className="h-12 text-lg font-bold bg-background ltr text-left" dir="ltr" 
-                              {...field} 
-                              value={field.value ?? ""} 
+                            <Input
+                              type="number"
+                              className="h-12 text-lg font-bold bg-background"
+                              {...field}
+                              value={field.value ?? ""}
                             />
                           </FormControl>
                           <FormMessage />
@@ -310,21 +310,21 @@ export default function OfferForm() {
                       name="startDate"
                       render={({ field }) => (
                         <FormItem className="flex flex-col">
-                          <FormLabel className="text-base font-bold mb-2">تاريخ البداية</FormLabel>
+                          <FormLabel className="text-base font-bold mb-2">Start date</FormLabel>
                           <Popover>
                             <PopoverTrigger asChild>
                               <FormControl>
                                 <Button
                                   variant={"outline"}
                                   className={cn(
-                                    "h-12 w-full pl-3 text-right font-normal bg-muted/50 border-transparent focus:bg-background",
+                                    "h-12 w-full pl-3 text-left font-normal bg-muted/50 border-transparent focus:bg-background",
                                     !field.value && "text-muted-foreground"
                                   )}
                                 >
                                   {field.value ? (
                                     format(field.value, "PPP")
                                   ) : (
-                                    <span>اختر تاريخ</span>
+                                    <span>Pick a date</span>
                                   )}
                                   <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                                 </Button>
@@ -350,21 +350,21 @@ export default function OfferForm() {
                       name="endDate"
                       render={({ field }) => (
                         <FormItem className="flex flex-col">
-                          <FormLabel className="text-base font-bold mb-2">تاريخ النهاية</FormLabel>
+                          <FormLabel className="text-base font-bold mb-2">End date</FormLabel>
                           <Popover>
                             <PopoverTrigger asChild>
                               <FormControl>
                                 <Button
                                   variant={"outline"}
                                   className={cn(
-                                    "h-12 w-full pl-3 text-right font-normal bg-muted/50 border-transparent focus:bg-background",
+                                    "h-12 w-full pl-3 text-left font-normal bg-muted/50 border-transparent focus:bg-background",
                                     !field.value && "text-muted-foreground"
                                   )}
                                 >
                                   {field.value ? (
                                     format(field.value, "PPP")
                                   ) : (
-                                    <span>اختر تاريخ</span>
+                                    <span>Pick a date</span>
                                   )}
                                   <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                                 </Button>
@@ -392,13 +392,13 @@ export default function OfferForm() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel className="text-base font-bold flex items-center gap-2">
-                          <ImageIcon className="h-4 w-4" /> 
-                          رابط الصورة <span className="text-muted-foreground font-normal text-sm">(اختياري)</span>
+                          <ImageIcon className="h-4 w-4" />
+                          Image URL <span className="text-muted-foreground font-normal text-sm">(optional)</span>
                         </FormLabel>
                         <FormControl>
-                          <Input placeholder="https://example.com/image.jpg" className="h-12 bg-muted/50 border-transparent focus:bg-background ltr text-left" dir="ltr" {...field} />
+                          <Input placeholder="https://example.com/image.jpg" className="h-12 bg-muted/50 border-transparent focus:bg-background" {...field} />
                         </FormControl>
-                        <FormDescription>رابط مباشر لصورة عالية الجودة لتمثيل العرض.</FormDescription>
+                        <FormDescription>A direct link to a high-quality image representing the offer.</FormDescription>
                         <FormMessage />
                       </FormItem>
                     )}
@@ -406,12 +406,12 @@ export default function OfferForm() {
 
                   <div className="pt-6 border-t flex justify-end gap-4">
                     <Button type="button" variant="outline" size="lg" className="px-8" onClick={() => setLocation("/admin")}>
-                      إلغاء
+                      Cancel
                     </Button>
                     <Button type="submit" size="lg" className="px-10 font-bold" disabled={isPending}>
-                      {isPending ? "جاري الحفظ..." : (
+                      {isPending ? "Saving..." : (
                         <>
-                          <Save className="ml-2 h-5 w-5" /> حفظ العرض
+                          <Save className="mr-2 h-5 w-5" /> Save offer
                         </>
                       )}
                     </Button>

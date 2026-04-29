@@ -49,6 +49,34 @@ export interface MeEnvelope {
   user: MeUser | null;
 }
 
+export type CreateUserInputRole =
+  (typeof CreateUserInputRole)[keyof typeof CreateUserInputRole];
+
+export const CreateUserInputRole = {
+  admin: "admin",
+  employee: "employee",
+} as const;
+
+export interface CreateUserInput {
+  /**
+   * @minLength 2
+   * @maxLength 64
+   */
+  username: string;
+  /**
+   * @minLength 6
+   * @maxLength 128
+   */
+  password: string;
+  /** @nullable */
+  firstName?: string | null;
+  /** @nullable */
+  lastName?: string | null;
+  /** @nullable */
+  email?: string | null;
+  role?: CreateUserInputRole;
+}
+
 export interface PasswordLoginRequest {
   /** @minLength 1 */
   username: string;

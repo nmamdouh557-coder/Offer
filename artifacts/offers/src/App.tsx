@@ -7,6 +7,7 @@ import Login from "@/pages/login";
 import Offers from "@/pages/offers";
 import Admin from "@/pages/admin";
 import OfferForm from "@/pages/offer-form";
+import Users from "@/pages/users";
 
 const queryClient = new QueryClient();
 
@@ -18,6 +19,7 @@ function Router() {
       <Route path="/admin" component={Admin} />
       <Route path="/admin/offers/new" component={OfferForm} />
       <Route path="/admin/offers/:id/edit" component={OfferForm} />
+      <Route path="/admin/users" component={Users} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -30,7 +32,7 @@ function App() {
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
           <Router />
         </WouterRouter>
-        <Toaster richColors position="top-center" dir="rtl" />
+        <Toaster richColors position="top-center" />
       </TooltipProvider>
     </QueryClientProvider>
   );
