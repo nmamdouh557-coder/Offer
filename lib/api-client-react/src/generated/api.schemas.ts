@@ -8,3 +8,175 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface AuthUser {
+  id: string;
+  /** @nullable */
+  email: string | null;
+  /** @nullable */
+  firstName: string | null;
+  /** @nullable */
+  lastName: string | null;
+  /** @nullable */
+  profileImageUrl: string | null;
+}
+
+export interface AuthUserEnvelope {
+  user: AuthUser | null;
+}
+
+export type MeUserRole = (typeof MeUserRole)[keyof typeof MeUserRole];
+
+export const MeUserRole = {
+  admin: "admin",
+  employee: "employee",
+} as const;
+
+export interface MeUser {
+  id: string;
+  /** @nullable */
+  email: string | null;
+  /** @nullable */
+  firstName: string | null;
+  /** @nullable */
+  lastName: string | null;
+  /** @nullable */
+  profileImageUrl: string | null;
+  role: MeUserRole;
+}
+
+export interface MeEnvelope {
+  user: MeUser | null;
+}
+
+export interface MobileTokenExchangeRequest {
+  /** @minLength 1 */
+  code: string;
+  /** @minLength 1 */
+  code_verifier: string;
+  /** @minLength 1 */
+  redirect_uri: string;
+  /** @minLength 1 */
+  state: string;
+  /** @minLength 1 */
+  nonce?: string;
+}
+
+export interface MobileTokenExchangeSuccess {
+  token: string;
+}
+
+export const LogoutSuccessValue = {
+  success: true,
+} as const;
+export type LogoutSuccess = typeof LogoutSuccessValue;
+
+export interface ErrorEnvelope {
+  error: string;
+}
+
+export interface Brand {
+  id: number;
+  name: string;
+  slug: string;
+}
+
+export type OfferDiscountType =
+  (typeof OfferDiscountType)[keyof typeof OfferDiscountType];
+
+export const OfferDiscountType = {
+  percentage: "percentage",
+  amount: "amount",
+} as const;
+
+export interface Offer {
+  id: number;
+  brandId: number;
+  brand: Brand;
+  title: string;
+  description: string;
+  discountValue: number;
+  discountType: OfferDiscountType;
+  startDate: string;
+  endDate: string;
+  /** @nullable */
+  imageUrl: string | null;
+  createdAt: string;
+}
+
+export type CreateOfferInputDiscountType =
+  (typeof CreateOfferInputDiscountType)[keyof typeof CreateOfferInputDiscountType];
+
+export const CreateOfferInputDiscountType = {
+  percentage: "percentage",
+  amount: "amount",
+} as const;
+
+export interface CreateOfferInput {
+  brandId: number;
+  /** @minLength 1 */
+  title: string;
+  description: string;
+  discountValue: number;
+  discountType: CreateOfferInputDiscountType;
+  startDate: string;
+  endDate: string;
+  /** @nullable */
+  imageUrl?: string | null;
+}
+
+export type UpdateOfferInputDiscountType =
+  (typeof UpdateOfferInputDiscountType)[keyof typeof UpdateOfferInputDiscountType];
+
+export const UpdateOfferInputDiscountType = {
+  percentage: "percentage",
+  amount: "amount",
+} as const;
+
+export interface UpdateOfferInput {
+  brandId?: number;
+  /** @minLength 1 */
+  title?: string;
+  description?: string;
+  discountValue?: number;
+  discountType?: UpdateOfferInputDiscountType;
+  startDate?: string;
+  endDate?: string;
+  /** @nullable */
+  imageUrl?: string | null;
+}
+
+export interface OffersSummary {
+  totalOffers: number;
+  activeOffers: number;
+  upcomingOffers: number;
+  expiredOffers: number;
+  totalBrands: number;
+}
+
+export interface BrandOfferCount {
+  brandId: number;
+  brandName: string;
+  brandSlug: string;
+  count: number;
+  activeCount: number;
+}
+
+/**
+ * Opaque session token — `Bearer <sid>`.
+ */
+export type AuthorizationSessionHeaderParameter = string;
+
+export type BeginBrowserLoginParams = {
+  returnTo?: string;
+};
+
+export type HandleBrowserLoginCallbackParams = {
+  code?: string;
+  state?: string;
+  iss?: string;
+};
+
+export type ListOffersParams = {
+  brandId?: number;
+};

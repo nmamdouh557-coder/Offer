@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "T_NOhtzSnoD7lAngSh53n"
+uri = "file://artifacts/offers/src/assets/login-hero.png"
+type = "image"
+title = "Food hospitality hero artwork"

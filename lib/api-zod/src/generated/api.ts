@@ -14,3 +14,241 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary Get the currently authenticated user
+ */
+export const GetCurrentAuthUserHeader = zod.object({
+  Authorization: zod
+    .string()
+    .optional()
+    .describe("Opaque session token — `Bearer <sid>`."),
+});
+
+export const GetCurrentAuthUserResponse = zod.object({
+  user: zod.union([
+    zod.object({
+      id: zod.string(),
+      email: zod.string().email().nullable(),
+      firstName: zod.string().nullable(),
+      lastName: zod.string().nullable(),
+      profileImageUrl: zod.string().nullable(),
+    }),
+    zod.null(),
+  ]),
+});
+
+/**
+ * @summary Start the browser OIDC login flow
+ */
+export const BeginBrowserLoginQueryParams = zod.object({
+  returnTo: zod.coerce.string().optional(),
+});
+
+/**
+ * @summary Complete the browser OIDC login flow
+ */
+export const HandleBrowserLoginCallbackQueryParams = zod.object({
+  code: zod.coerce.string().optional(),
+  state: zod.coerce.string().optional(),
+  iss: zod.coerce.string().url().optional(),
+});
+
+/**
+ * @summary Clear the session and begin OIDC logout
+ */
+export const LogoutBrowserSessionHeader = zod.object({
+  Authorization: zod
+    .string()
+    .optional()
+    .describe("Opaque session token — `Bearer <sid>`."),
+});
+
+/**
+ * @summary Exchange a mobile OIDC code for a session token
+ */
+
+export const ExchangeMobileAuthorizationCodeBody = zod.object({
+  code: zod.string().min(1),
+  code_verifier: zod.string().min(1),
+  redirect_uri: zod.string().url().min(1),
+  state: zod.string().min(1),
+  nonce: zod.string().min(1).optional(),
+});
+
+export const ExchangeMobileAuthorizationCodeResponse = zod.object({
+  token: zod.string(),
+});
+
+/**
+ * @summary Delete a mobile session token
+ */
+export const LogoutMobileSessionHeader = zod.object({
+  Authorization: zod
+    .string()
+    .optional()
+    .describe("Opaque session token — `Bearer <sid>`."),
+});
+
+export const LogoutMobileSessionResponse = zod.object({
+  success: zod.boolean(),
+});
+
+/**
+ * @summary Get the current user with role information
+ */
+export const GetMeResponse = zod.object({
+  user: zod.union([
+    zod.object({
+      id: zod.string(),
+      email: zod.string().email().nullable(),
+      firstName: zod.string().nullable(),
+      lastName: zod.string().nullable(),
+      profileImageUrl: zod.string().nullable(),
+      role: zod.enum(["admin", "employee"]),
+    }),
+    zod.null(),
+  ]),
+});
+
+/**
+ * @summary List all brands
+ */
+export const ListBrandsResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  slug: zod.string(),
+});
+export const ListBrandsResponse = zod.array(ListBrandsResponseItem);
+
+/**
+ * @summary List offers (optionally filter by brand)
+ */
+export const ListOffersQueryParams = zod.object({
+  brandId: zod.coerce.number().optional(),
+});
+
+export const ListOffersResponseItem = zod.object({
+  id: zod.number(),
+  brandId: zod.number(),
+  brand: zod.object({
+    id: zod.number(),
+    name: zod.string(),
+    slug: zod.string(),
+  }),
+  title: zod.string(),
+  description: zod.string(),
+  discountValue: zod.number(),
+  discountType: zod.enum(["percentage", "amount"]),
+  startDate: zod.coerce.date(),
+  endDate: zod.coerce.date(),
+  imageUrl: zod.string().nullable(),
+  createdAt: zod.coerce.date(),
+});
+export const ListOffersResponse = zod.array(ListOffersResponseItem);
+
+/**
+ * @summary Create an offer (admin only)
+ */
+
+export const CreateOfferBody = zod.object({
+  brandId: zod.number(),
+  title: zod.string().min(1),
+  description: zod.string(),
+  discountValue: zod.number(),
+  discountType: zod.enum(["percentage", "amount"]),
+  startDate: zod.coerce.date(),
+  endDate: zod.coerce.date(),
+  imageUrl: zod.string().nullish(),
+});
+
+/**
+ * @summary Get a single offer
+ */
+export const GetOfferParams = zod.object({
+  offerId: zod.coerce.number(),
+});
+
+export const GetOfferResponse = zod.object({
+  id: zod.number(),
+  brandId: zod.number(),
+  brand: zod.object({
+    id: zod.number(),
+    name: zod.string(),
+    slug: zod.string(),
+  }),
+  title: zod.string(),
+  description: zod.string(),
+  discountValue: zod.number(),
+  discountType: zod.enum(["percentage", "amount"]),
+  startDate: zod.coerce.date(),
+  endDate: zod.coerce.date(),
+  imageUrl: zod.string().nullable(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Update an offer (admin only)
+ */
+export const UpdateOfferParams = zod.object({
+  offerId: zod.coerce.number(),
+});
+
+export const UpdateOfferBody = zod.object({
+  brandId: zod.number().optional(),
+  title: zod.string().min(1).optional(),
+  description: zod.string().optional(),
+  discountValue: zod.number().optional(),
+  discountType: zod.enum(["percentage", "amount"]).optional(),
+  startDate: zod.coerce.date().optional(),
+  endDate: zod.coerce.date().optional(),
+  imageUrl: zod.string().nullish(),
+});
+
+export const UpdateOfferResponse = zod.object({
+  id: zod.number(),
+  brandId: zod.number(),
+  brand: zod.object({
+    id: zod.number(),
+    name: zod.string(),
+    slug: zod.string(),
+  }),
+  title: zod.string(),
+  description: zod.string(),
+  discountValue: zod.number(),
+  discountType: zod.enum(["percentage", "amount"]),
+  startDate: zod.coerce.date(),
+  endDate: zod.coerce.date(),
+  imageUrl: zod.string().nullable(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Delete an offer (admin only)
+ */
+export const DeleteOfferParams = zod.object({
+  offerId: zod.coerce.number(),
+});
+
+/**
+ * @summary Get aggregated offer statistics
+ */
+export const GetOffersSummaryResponse = zod.object({
+  totalOffers: zod.number(),
+  activeOffers: zod.number(),
+  upcomingOffers: zod.number(),
+  expiredOffers: zod.number(),
+  totalBrands: zod.number(),
+});
+
+/**
+ * @summary Get offer counts grouped by brand
+ */
+export const GetOffersByBrandResponseItem = zod.object({
+  brandId: zod.number(),
+  brandName: zod.string(),
+  brandSlug: zod.string(),
+  count: zod.number(),
+  activeCount: zod.number(),
+});
+export const GetOffersByBrandResponse = zod.array(GetOffersByBrandResponseItem);

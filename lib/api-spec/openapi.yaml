@@ -10,6 +10,12 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: Auth
+    description: Browser and mobile authentication endpoints.
+  - name: brands
+    description: Brand operations
+  - name: offers
+    description: Offer operations
 paths:
   /healthz:
     get:
@@ -24,7 +30,336 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/user:
+    get:
+      tags: [Auth]
+      operationId: getCurrentAuthUser
+      summary: Get the currently authenticated user
+      parameters:
+        - $ref: '#/components/parameters/AuthorizationSessionHeader'
+        - $ref: '#/components/parameters/SessionCookie'
+      responses:
+        '200':
+          description: Auth status resolved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthUserEnvelope'
+  /login:
+    get:
+      tags: [Auth]
+      operationId: beginBrowserLogin
+      summary: Start the browser OIDC login flow
+      parameters:
+        - name: returnTo
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '302':
+          description: Redirect to the OIDC authorization endpoint.
+  /callback:
+    get:
+      tags: [Auth]
+      operationId: handleBrowserLoginCallback
+      summary: Complete the browser OIDC login flow
+      parameters:
+        - name: code
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: state
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: iss
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uri
+      responses:
+        '302':
+          description: Redirect after the callback.
+  /logout:
+    get:
+      tags: [Auth]
+      operationId: logoutBrowserSession
+      summary: Clear the session and begin OIDC logout
+      parameters:
+        - $ref: '#/components/parameters/AuthorizationSessionHeader'
+        - $ref: '#/components/parameters/SessionCookie'
+      responses:
+        '302':
+          description: Redirect to the OIDC provider logout URL.
+  /mobile-auth/token-exchange:
+    post:
+      tags: [Auth]
+      operationId: exchangeMobileAuthorizationCode
+      summary: Exchange a mobile OIDC code for a session token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MobileTokenExchangeRequest'
+      responses:
+        '200':
+          description: Session created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MobileTokenExchangeSuccess'
+        '400':
+          description: Missing or invalid required fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: Token did not contain usable claims.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Token exchange failed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /mobile-auth/logout:
+    post:
+      tags: [Auth]
+      operationId: logoutMobileSession
+      summary: Delete a mobile session token
+      parameters:
+        - $ref: '#/components/parameters/AuthorizationSessionHeader'
+      responses:
+        '200':
+          description: Logout processed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LogoutSuccess'
+
+  /me:
+    get:
+      tags: [Auth]
+      operationId: getMe
+      summary: Get the current user with role information
+      responses:
+        '200':
+          description: User profile with role
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeEnvelope'
+
+  /brands:
+    get:
+      tags: [brands]
+      operationId: listBrands
+      summary: List all brands
+      responses:
+        '200':
+          description: A list of brands
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Brand'
+
+  /offers:
+    get:
+      tags: [offers]
+      operationId: listOffers
+      summary: List offers (optionally filter by brand)
+      parameters:
+        - name: brandId
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: A list of offers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Offer'
+    post:
+      tags: [offers]
+      operationId: createOffer
+      summary: Create an offer (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOfferInput'
+      responses:
+        '201':
+          description: Offer created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Offer'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Forbidden — admin only
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+  /offers/{offerId}:
+    get:
+      tags: [offers]
+      operationId: getOffer
+      summary: Get a single offer
+      parameters:
+        - name: offerId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Offer details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Offer'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+    patch:
+      tags: [offers]
+      operationId: updateOffer
+      summary: Update an offer (admin only)
+      parameters:
+        - name: offerId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateOfferInput'
+      responses:
+        '200':
+          description: Offer updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Offer'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Forbidden — admin only
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+    delete:
+      tags: [offers]
+      operationId: deleteOffer
+      summary: Delete an offer (admin only)
+      parameters:
+        - name: offerId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Offer deleted
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Forbidden — admin only
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+  /offers/stats/summary:
+    get:
+      tags: [offers]
+      operationId: getOffersSummary
+      summary: Get aggregated offer statistics
+      responses:
+        '200':
+          description: Offer summary stats
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OffersSummary'
+
+  /offers/stats/by-brand:
+    get:
+      tags: [offers]
+      operationId: getOffersByBrand
+      summary: Get offer counts grouped by brand
+      responses:
+        '200':
+          description: Counts per brand
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BrandOfferCount'
+
 components:
+  parameters:
+    AuthorizationSessionHeader:
+      name: Authorization
+      in: header
+      required: false
+      description: Opaque session token — `Bearer <sid>`.
+      schema:
+        type: string
+    SessionCookie:
+      name: sid
+      in: cookie
+      required: false
+      description: Browser session cookie.
+      schema:
+        type: string
   schemas:
     HealthStatus:
       type: object
@@ -34,3 +369,230 @@ components:
       required:
         - status
 
+    AuthUser:
+      type: object
+      required: [id, email, firstName, lastName, profileImageUrl]
+      properties:
+        id:
+          type: string
+        email:
+          type: [string, 'null']
+          format: email
+        firstName:
+          type: [string, 'null']
+        lastName:
+          type: [string, 'null']
+        profileImageUrl:
+          type: [string, 'null']
+    AuthUserEnvelope:
+      type: object
+      required: [user]
+      properties:
+        user:
+          oneOf:
+            - $ref: '#/components/schemas/AuthUser'
+            - type: 'null'
+    MeUser:
+      type: object
+      required: [id, email, firstName, lastName, profileImageUrl, role]
+      properties:
+        id:
+          type: string
+        email:
+          type: [string, 'null']
+          format: email
+        firstName:
+          type: [string, 'null']
+        lastName:
+          type: [string, 'null']
+        profileImageUrl:
+          type: [string, 'null']
+        role:
+          type: string
+          enum: [admin, employee]
+    MeEnvelope:
+      type: object
+      required: [user]
+      properties:
+        user:
+          oneOf:
+            - $ref: '#/components/schemas/MeUser'
+            - type: 'null'
+    MobileTokenExchangeRequest:
+      type: object
+      required: [code, code_verifier, redirect_uri, state]
+      properties:
+        code:
+          type: string
+          minLength: 1
+        code_verifier:
+          type: string
+          minLength: 1
+        redirect_uri:
+          type: string
+          minLength: 1
+          format: uri
+        state:
+          type: string
+          minLength: 1
+        nonce:
+          type: string
+          minLength: 1
+    MobileTokenExchangeSuccess:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+    LogoutSuccess:
+      type: object
+      required: [success]
+      properties:
+        success:
+          type: boolean
+          const: true
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    Brand:
+      type: object
+      required: [id, name, slug]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+
+    Offer:
+      type: object
+      required:
+        - id
+        - brandId
+        - brand
+        - title
+        - description
+        - discountValue
+        - discountType
+        - startDate
+        - endDate
+        - imageUrl
+        - createdAt
+      properties:
+        id:
+          type: integer
+        brandId:
+          type: integer
+        brand:
+          $ref: '#/components/schemas/Brand'
+        title:
+          type: string
+        description:
+          type: string
+        discountValue:
+          type: number
+        discountType:
+          type: string
+          enum: [percentage, amount]
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        imageUrl:
+          type: [string, 'null']
+        createdAt:
+          type: string
+          format: date-time
+
+    CreateOfferInput:
+      type: object
+      required:
+        - brandId
+        - title
+        - description
+        - discountValue
+        - discountType
+        - startDate
+        - endDate
+      properties:
+        brandId:
+          type: integer
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        discountValue:
+          type: number
+        discountType:
+          type: string
+          enum: [percentage, amount]
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        imageUrl:
+          type: [string, 'null']
+
+    UpdateOfferInput:
+      type: object
+      properties:
+        brandId:
+          type: integer
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        discountValue:
+          type: number
+        discountType:
+          type: string
+          enum: [percentage, amount]
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        imageUrl:
+          type: [string, 'null']
+
+    OffersSummary:
+      type: object
+      required: [totalOffers, activeOffers, upcomingOffers, expiredOffers, totalBrands]
+      properties:
+        totalOffers:
+          type: integer
+        activeOffers:
+          type: integer
+        upcomingOffers:
+          type: integer
+        expiredOffers:
+          type: integer
+        totalBrands:
+          type: integer
+
+    BrandOfferCount:
+      type: object
+      required: [brandId, brandName, brandSlug, count, activeCount]
+      properties:
+        brandId:
+          type: integer
+        brandName:
+          type: string
+        brandSlug:
+          type: string
+        count:
+          type: integer
+        activeCount:
+          type: integer
